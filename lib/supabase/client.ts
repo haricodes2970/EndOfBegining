@@ -26,7 +26,7 @@ export async function uploadMemoryFile(
   studentId: string
 ): Promise<string> {
   const supabase = createClient();
-  const ext = file.name.split(".").pop() ?? "bin";
+  const ext = file.name.includes(".") ? file.name.split(".").pop() ?? "bin" : "bin";
   const path = `${studentId}/${Date.now()}_${Math.random().toString(36).slice(2)}.${ext}`;
 
   const { error } = await supabase.storage
@@ -48,7 +48,7 @@ export async function uploadAvatar(
   studentId: string
 ): Promise<string> {
   const supabase = createClient();
-  const ext = file.name.split(".").pop() ?? "bin";
+  const ext = file.name.includes(".") ? file.name.split(".").pop() ?? "bin" : "bin";
   const path = `${studentId}/avatar_${Date.now()}.${ext}`;
 
   const { error } = await supabase.storage

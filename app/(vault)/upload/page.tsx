@@ -23,6 +23,7 @@ export default function UploadPage() {
   const [voiceBlob, setVoiceBlob] = useState<Blob | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   if (!identity) return null;
 
@@ -48,6 +49,7 @@ export default function UploadPage() {
     if (mediaType === "voice" && !voiceBlob) return;
 
     setSubmitting(true);
+    setError(null);
     try {
       let mediaUrl: string | null = null;
       let voiceUrl: string | null = null;
@@ -75,7 +77,7 @@ export default function UploadPage() {
       setDone(true);
       setTimeout(() => router.push("/feed"), 1500);
     } catch (e) {
-      alert((e as Error).message);
+      setError((e as Error).message);
     } finally {
       setSubmitting(false);
     }
@@ -110,6 +112,19 @@ export default function UploadPage() {
   return (
     <div className="max-w-lg mx-auto px-4 pt-6">
       <h1 className="text-2xl font-bold text-stone-800 mb-6">Share a memory</h1>
+
+      {error && (
+        <div className="mb-4 p-3 bg-rose-50 border border-rose-200 rounded-xl flex items-start gap-3">
+          <span className="text-rose-600 text-sm flex-1">{error}</span>
+          <button
+            onClick={() => setError(null)}
+            className="text-rose-400 hover:text-rose-600 transition-colors"
+            aria-label="Dismiss"
+          >
+            <X size={16} />
+          </button>
+        </div>
+      )}
 
       {/* Type tabs */}
       <div className="flex gap-2 mb-6 bg-stone-100 p-1 rounded-2xl">

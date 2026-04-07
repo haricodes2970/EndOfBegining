@@ -24,10 +24,12 @@ export function MemoryCard({
   onCommentClick,
 }: MemoryCardProps) {
   const [liking, setLiking] = useState(false);
+  const [likeError, setLikeError] = useState(false);
 
   const handleLike = async () => {
     if (liking) return;
     setLiking(true);
+    setLikeError(false);
     const nowLiked = !memory.liked_by_me;
     const newCount = memory.likes_count + (nowLiked ? 1 : -1);
     onLikeChange(memory.id, nowLiked, newCount);
@@ -36,6 +38,8 @@ export function MemoryCard({
     } catch {
       // revert optimistic
       onLikeChange(memory.id, memory.liked_by_me!, memory.likes_count);
+      setLikeError(true);
+      setTimeout(() => setLikeError(false), 3000);
     } finally {
       setLiking(false);
     }
@@ -108,21 +112,28 @@ export function MemoryCard({
 
       {/* Actions */}
       <div className="flex items-center gap-5 px-4 py-3 border-t border-stone-50 mt-1">
-        <button
-          onClick={handleLike}
-          disabled={liking}
-          className="flex items-center gap-1.5 text-stone-500 active:scale-95 transition-transform"
-          aria-label="Like"
-        >
-          <Heart
-            size={20}
-            strokeWidth={1.8}
-            className={`transition-colors ${
-              memory.liked_by_me ? "fill-rose-500 text-rose-500" : ""
-            }`}
-          />
-          <span className="text-sm font-medium">{memory.likes_count}</span>
-        </button>
+        <div className="relative">
+          <button
+            onClick={handleLike}
+            disabled={liking}
+            className="flex items-center gap-1.5 text-stone-500 active:scale-95 transition-transform"
+            aria-label="Like"
+          >
+            <Heart
+              size={20}
+              strokeWidth={1.8}
+              className={`transition-colors ${
+                memory.liked_by_me ? "fill-rose-500 text-rose-500" : ""
+              }`}
+            />
+            <span className="text-sm font-medium">{memory.likes_count}</span>
+          </button>
+          {likeError && (
+            <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-rose-500 text-white text-xs rounded whitespace-nowrap">
+              Failed to update
+            </div>
+          )}
+        </div>
 
         <button
           onClick={() => onCommentClick(memory)}
